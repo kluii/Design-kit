@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klui Design System — Showcase</title>
+  <link rel="icon" type="image/png" href="../logos/favicon.png" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-raised: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --fg: #18181b;
+      --fg-muted: #71717a;
+      --muted: #a1a1aa;
+      --overlay: rgb(0 0 0 / 0.04);
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #dc2626;
+      color-scheme: light;
+    }
+    html.dark {
+      --bg: #09090b;
+      --surface: #101013;
+      --surface-raised: #18181b;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --fg: #fafafa;
+      --fg-muted: #a1a1aa;
+      --muted: #71717a;
+      --overlay: rgb(255 255 255 / 0.06);
+      --red-bg: rgb(239 68 68 / 0.12);
+      --red-border: rgb(239 68 68 / 0.35);
+      --red-text: #f87171;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; border-color: var(--border); scrollbar-width: thin; scrollbar-color: rgb(128 128 128 / 0.2) transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      height: 56px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .logo-dark { display: block; height: 20px; }
+    .logo-white { display: none; height: 20px; }
+    html.dark .logo-dark { display: none; }
+    html.dark .logo-white { display: block; }
+    .app-label { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
+    .container { max-width: 1040px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+    h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+    p.sub { margin: 0; font-size: 14px; color: var(--fg-muted); }
+    .section { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .swatch {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .swatch-box { height: 42px; border-radius: 6px; border: 1px solid var(--border); }
+    .swatch-name { font-size: 12px; font-weight: 500; font-family: ui-monospace, monospace; }
+    .swatch-hex { font-size: 11px; color: var(--fg-muted); }
+
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      border: 1px solid transparent; transition: background-color 140ms, border-color 140ms, color 140ms;
+    }
+    .btn-primary { background: var(--fg); color: var(--bg); }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--fg); }
+    .btn-secondary:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--fg-muted); }
+    .btn-ghost:hover { background: var(--overlay); color: var(--fg); }
+    .btn-danger-outline { background: transparent; border-color: rgb(239 68 68 / 0.4); color: var(--red-text); }
+    .btn-danger-outline:hover { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .btn-danger { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .pill {
+      display: inline-flex; align-items: center; height: 22px; padding: 0 9px;
+      border-radius: 9999px; font-size: 11px; font-weight: 500; border: 1px solid var(--border-strong);
+      background: var(--surface-raised); color: var(--fg);
+    }
+    .pill-dashed { border-style: dashed; background: transparent; }
+    .pill-dotted { border-style: dotted; background: transparent; }
+    .pill-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+    .pill-red { background: rgb(239 68 68 / 0.14); border-color: rgb(239 68 68 / 0.35); color: #f87171; }
+    .pill-orange { background: rgb(249 115 22 / 0.14); border-color: rgb(249 115 22 / 0.35); color: #fb923c; }
+    .pill-amber { background: rgb(245 158 11 / 0.14); border-color: rgb(245 158 11 / 0.35); color: #fbbf24; }
+    .pill-emerald { background: rgb(16 185 129 / 0.14); border-color: rgb(16 185 129 / 0.35); color: #34d399; }
+    .pill-teal { background: rgb(20 184 166 / 0.14); border-color: rgb(20 184 166 / 0.35); color: #2dd4bf; }
+    .pill-sky { background: rgb(14 165 233 / 0.14); border-color: rgb(14 165 233 / 0.35); color: #38bdf8; }
+    .pill-indigo { background: rgb(99 102 241 / 0.14); border-color: rgb(99 102 241 / 0.35); color: #818cf8; }
+    .pill-violet { background: rgb(139 92 246 / 0.14); border-color: rgb(139 92 246 / 0.35); color: #a78bfa; }
+    .pill-pink { background: rgb(236 72 153 / 0.14); border-color: rgb(236 72 153 / 0.35); color: #f472b6; }
+    html:not(.dark) .pill-red { color: #b91c1c; }
+    html:not(.dark) .pill-orange { color: #c2410c; }
+    html:not(.dark) .pill-amber { color: #b45309; }
+    html:not(.dark) .pill-emerald { color: #047857; }
+    html:not(.dark) .pill-teal { color: #0f766e; }
+    html:not(.dark) .pill-sky { color: #0369a1; }
+    html:not(.dark) .pill-indigo { color: #4338ca; }
+    html:not(.dark) .pill-violet { color: #6d28d9; }
+    html:not(.dark) .pill-pink { color: #be185d; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-inner {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 140ms;
+    }
+    .card-inner:hover { border-color: var(--border-strong); }
+    .toast {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--surface-raised); font-size: 13px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+    }
+    .toast-red { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+    .timeline { border-left: 1px solid var(--border); margin-left: 6px; padding-left: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .tl-item { position: relative; font-size: 13px; }
+    .tl-dot { position: absolute; left: -21px; top: 5px; width: 9px; height: 9px; border-radius: 9999px; background: var(--surface); border: 2px solid var(--fg-muted); }
+    .tl-dot-red { border-color: #ef4444; }
+    .mcp-badge {
+      font-family: ui-monospace, monospace; font-size: 10px; padding: 1px 6px;
+      border-radius: 4px; border: 1px solid var(--border-strong); color: var(--fg-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand">
+      <img src="../logos/klui-white.svg" alt="Klui" class="logo-white" />
+      <img src="../logos/klui-dark.svg" alt="Klui" class="logo-dark" />
+      <span class="app-label">Design System</span>
+    </div>
+    <button class="btn btn-secondary" onclick="document.documentElement.classList.toggle('dark')">
+      Toggle dark / light
+    </button>
+  </header>
+
+  <main class="container">
+    <div>
+      <h1>Klui Ecosystem Design System</h1>
+      <p class="sub">Monochrome-first, desaturated surfaces, crisp 1px borders, red critical actions, and low-glare tag pills.</p>
+    </div>
+
+    <section class="section">
+      <h2>Surface &amp; Border Tokens</h2>
+      <div class="grid-tokens">
+        <div class="swatch"><div class="swatch-box" style="background:var(--bg)"></div><div class="swatch-name">--color-bg</div><div class="swatch-hex">#09090b / #fafafa</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--surface)"></div><div class="swatch-name">--color-surface</div><div class="swatch-hex">#101013 / #ffffff</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--surface-raised)"></div><div class="swatch-name">--color-surface-raised</div><div class="swatch-hex">#18181b / #f4f4f5</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--border)"></div><div class="swatch-name">--color-border</div><div class="swatch-hex">#27272a / #e4e4e7</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--fg)"></div><div class="swatch-name">--color-fg</div><div class="swatch-hex">#fafafa / #18181b</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Buttons (Uniform h-9)</h2>
+      <div class="row">
+        <button class="btn btn-primary">New Board</button>
+        <button class="btn btn-secondary">Filter</button>
+        <button class="btn btn-secondary">Activity</button>
+        <button class="btn btn-secondary">Settings</button>
+        <button class="btn btn-ghost">Cancel</button>
+        <button class="btn btn-danger-outline">Revoke Key</button>
+        <button class="btn btn-danger">Delete Board</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Tag Pills — Monochrome Patterns &amp; 9 Low-Glare Colors</h2>
+      <div class="row">
+        <span class="pill pill-solid">Solid</span>
+        <span class="pill">Outline</span>
+        <span class="pill pill-dashed">Dashed</span>
+        <span class="pill pill-dotted">Dotted</span>
+        <span class="pill pill-red">Bug</span>
+        <span class="pill pill-orange">Urgent</span>
+        <span class="pill pill-amber">Security</span>
+        <span class="pill pill-emerald">Infra</span>
+        <span class="pill pill-teal">API</span>
+        <span class="pill pill-sky">Frontend</span>
+        <span class="pill pill-indigo">Auth</span>
+        <span class="pill pill-violet">MCP</span>
+        <span class="pill pill-pink">Design</span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Card &amp; Column Surface</h2>
+        <div class="card-inner">
+          <div class="row">
+            <span class="pill pill-violet">MCP</span>
+            <span class="pill pill-amber">Security</span>
+          </div>
+          <div style="font-size:14px;font-weight:500;">Native Streamable HTTP MCP server</div>
+          <div style="font-size:12px;color:var(--fg-muted);line-height:1.5;">18 full-control tools exposed on /api/mcp authenticated via per-user Bearer API keys.</div>
+        </div>
+        <div class="toast">✓ Card renamed</div>
+        <div class="toast toast-red">✕ Board deleted</div>
+      </div>
+
+      <div class="card">
+        <h2>Activity Changelog Sidebar</h2>
+        <div style="font-size:12px;color:var(--fg-muted);">Today</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <div>Moved card "Deploy Docker" to Done <span class="mcp-badge">MCP</span></div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:2px;">16:14 · Wyliam</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot"></span>
+            <div>Created tag "Security"</div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:2px;">16:08 · Wyliam</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot tl-dot-red"></span>
+            <div>Deleted column "Old Backlog"</div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:2px;">15:52 · Wyliam</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
