@@ -45,17 +45,124 @@
       -webkit-font-smoothing: antialiased;
     }
     .nav {
-      position: sticky; top: 0; z-index: 20;
-      height: 56px; padding: 0 24px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+      height: 56px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
+    .nav-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 0; }
+    .nav-center { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; gap: 8px; }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .brand { display: inline-flex; align-items: center; gap: 10px; }
-    .logo-dark { display: block; height: 20px; }
-    .logo-white { display: none; height: 20px; }
+    .logo-dark { display: block; height: 22px; }
+    .logo-white { display: none; height: 22px; }
     html.dark .logo-dark { display: none; }
     html.dark .logo-white { display: block; }
-    .app-label { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
+    .app-label { font-size: 14px; font-weight: 500; color: var(--fg-muted); user-select: none; }
+    .nav-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 8px; border: none; cursor: pointer;
+      background: transparent; color: var(--fg-muted); font-size: 16px;
+      transition: background-color 140ms, color 140ms;
+    }
+    .nav-icon-btn:hover { background: var(--surface-raised); color: var(--fg); }
+    .nav-toolbar-btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background-color 140ms, border-color 140ms;
+    }
+    .nav-toolbar-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+    .nav-date-label { font-size: 13px; font-weight: 500; color: var(--fg); min-width: 140px; text-align: center; }
+    .pfp-trigger {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px;
+      border-radius: 8px; border: none; background: transparent; cursor: pointer;
+      transition: background-color 140ms;
+    }
+    .pfp-trigger:hover { background: var(--surface-raised); }
+    .pfp-avatar {
+      width: 28px; height: 28px; border-radius: 9999px; flex-shrink: 0;
+      background: var(--surface-raised); border: 1px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: var(--fg-muted);
+    }
+    .pfp-chevron { font-size: 10px; color: var(--muted); transition: transform 140ms; }
+    .pfp-chevron.open { transform: rotate(180deg); }
+    .pfp-dropdown {
+      position: absolute; right: 16px; top: 52px; width: 208px; z-index: 50;
+      border-radius: 12px; border: 1px solid var(--border-strong);
+      background: var(--surface); padding: 6px 0;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+      display: none;
+    }
+    .pfp-dropdown.open { display: block; }
+    .pfp-dropdown-header {
+      padding: 10px 16px; margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pfp-dropdown-name { font-size: 14px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pfp-dropdown-email { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pfp-dropdown-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 16px; border: none; background: transparent; cursor: pointer;
+      font-size: 14px; color: var(--fg-muted); text-align: left;
+      transition: background-color 140ms, color 140ms;
+    }
+    .pfp-dropdown-item:hover { background: var(--surface-raised); color: var(--fg); }
+    .pfp-dropdown-divider { margin: 4px 0; border-top: 1px solid var(--border); }
+    .settings-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .settings-card h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--fg); }
+    .settings-input {
+      width: 100%; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+      border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg);
+      outline: none; transition: border-color 140ms;
+    }
+    .settings-input:focus { border-color: var(--fg-muted); }
+    .settings-input::placeholder { color: var(--muted); }
+    .settings-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--fg); }
+    .settings-rule { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .settings-rule.pass { color: var(--fg); }
+    .settings-rule-dot {
+      width: 16px; height: 16px; border-radius: 9999px; flex-shrink: 0;
+      border: 1px solid var(--border-strong); color: transparent;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px;
+      transition: background-color 140ms, border-color 140ms, color 140ms;
+    }
+    .settings-rule.pass .settings-rule-dot { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .settings-avatar-row { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+    .settings-avatar-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .settings-avatar-lg {
+      width: 80px; height: 80px; border-radius: 9999px;
+      background: var(--surface-raised); border: 1px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 600; color: var(--fg-muted);
+    }
+    .settings-avatar-caption { font-size: 12px; color: var(--muted); }
+    .settings-info-col { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+    .settings-badge {
+      display: inline-flex; align-items: center; width: fit-content;
+      font-size: 12px; color: var(--muted); margin-top: 8px;
+    }
+    .settings-key-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .settings-key-name { font-size: 14px; font-weight: 500; color: var(--fg); }
+    .settings-key-prefix { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .settings-key-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .settings-revoke-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; flex-shrink: 0;
+      background: transparent; color: var(--red-text); font-size: 14px;
+      transition: background-color 140ms;
+    }
+    .settings-revoke-btn:hover { background: rgb(239 68 68 / 0.1); }
     .container { max-width: 1040px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
     h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
     h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
@@ -144,14 +251,37 @@
 </head>
 <body>
   <header class="nav">
-    <div class="brand">
-      <img src="../logos/klui-white.svg" alt="Klui" class="logo-white" />
-      <img src="../logos/klui-dark.svg" alt="Klui" class="logo-dark" />
-      <span class="app-label">Design System</span>
+    <div class="nav-left">
+      <div class="brand">
+        <img src="../logos/klui-white.svg" alt="Klui" class="logo-white" />
+        <img src="../logos/klui-dark.svg" alt="Klui" class="logo-dark" />
+        <span class="app-label">Design System</span>
+      </div>
     </div>
-    <button class="btn btn-secondary" onclick="document.documentElement.classList.toggle('dark')">
-      Toggle dark / light
-    </button>
+    <div class="nav-center">
+      <button class="nav-toolbar-btn" title="Previous week">&#8592;</button>
+      <span class="nav-date-label">Dec 22 – Dec 28</span>
+      <button class="nav-toolbar-btn" title="Next week">&#8594;</button>
+      <button class="nav-toolbar-btn">Today</button>
+    </div>
+    <div class="nav-right">
+      <button class="nav-icon-btn" onclick="document.documentElement.classList.toggle('dark')" title="Toggle dark / light">&#9790;</button>
+      <div style="position:relative;">
+        <button class="pfp-trigger" onclick="document.getElementById('pfp-menu').classList.toggle('open'); this.querySelector('.pfp-chevron').classList.toggle('open')">
+          <span class="pfp-avatar">W</span>
+          <span class="pfp-chevron">&#9662;</span>
+        </button>
+        <div id="pfp-menu" class="pfp-dropdown">
+          <div class="pfp-dropdown-header">
+            <div class="pfp-dropdown-name">Wyliam</div>
+            <div class="pfp-dropdown-email">wyliam@klui.fr</div>
+          </div>
+          <button class="pfp-dropdown-item">&#9881;&#65039; Settings &amp; API Keys</button>
+          <div class="pfp-dropdown-divider"></div>
+          <button class="pfp-dropdown-item">&#10162; Sign out</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="container">
@@ -238,6 +368,93 @@
             <div style="font-size:11px;color:var(--fg-muted);margin-top:2px;">15:52 · Wyliam</div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Canonical PFP Dropdown (click avatar in navbar above)</h2>
+      <p class="sub">Header (name + email) &rarr; divider &rarr; Settings &amp; API Keys (gear) &rarr; divider &rarr; Sign out (log-out). Try it: click the avatar in the top navbar.</p>
+      <div style="position:relative; height:220px; border:1px solid var(--border); border-radius:12px; background:var(--bg); overflow:hidden;">
+        <div class="pfp-dropdown open" style="position:absolute; right:24px; top:16px;">
+          <div class="pfp-dropdown-header">
+            <div class="pfp-dropdown-name">Wyliam</div>
+            <div class="pfp-dropdown-email">wyliam@klui.fr</div>
+          </div>
+          <button class="pfp-dropdown-item">&#9881;&#65039; Settings &amp; API Keys</button>
+          <div class="pfp-dropdown-divider"></div>
+          <button class="pfp-dropdown-item">&#10162; Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Canonical Settings Page (<code style="font-family:ui-monospace,monospace;font-size:13px;">/settings</code>)</h2>
+      <p class="sub">Three stacked cards in a <code style="font-family:ui-monospace,monospace;font-size:13px;">max-w-2xl</code> column.</p>
+      <div style="max-width:672px; display:flex; flex-direction:column; gap:24px;">
+
+        <div class="settings-card">
+          <h3>Profile</h3>
+          <div class="settings-avatar-row">
+            <div class="settings-avatar-col">
+              <span class="settings-avatar-lg">W</span>
+              <div class="row" style="gap:8px;">
+                <button class="btn btn-secondary" style="height:30px;font-size:12px;padding:0 10px;">&#8679; Upload photo</button>
+                <button class="btn btn-danger-outline" style="height:30px;font-size:12px;padding:0 10px;">&#128465; Remove photo</button>
+              </div>
+              <span class="settings-avatar-caption">Winkfold: stamps</span>
+            </div>
+            <div class="settings-info-col">
+              <span style="font-size:14px;font-weight:500;color:var(--fg);">Wyliam</span>
+              <span style="font-size:14px;color:var(--fg-muted);">wyliam@klui.fr</span>
+              <span class="settings-badge">Server Admin</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>Change password</h3>
+          <div>
+            <label class="settings-label">Current password</label>
+            <input type="password" class="settings-input" placeholder="••••••••" />
+          </div>
+          <div>
+            <label class="settings-label">New password</label>
+            <input type="password" class="settings-input" placeholder="••••••••" />
+            <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+              <div class="settings-rule pass"><span class="settings-rule-dot">&#10003;</span>At least 10 characters</div>
+              <div class="settings-rule pass"><span class="settings-rule-dot">&#10003;</span>One uppercase letter</div>
+              <div class="settings-rule pass"><span class="settings-rule-dot">&#10003;</span>One lowercase letter</div>
+              <div class="settings-rule"><span class="settings-rule-dot">&#10003;</span>One digit</div>
+              <div class="settings-rule"><span class="settings-rule-dot">&#10003;</span>One symbol</div>
+            </div>
+          </div>
+          <div><button class="btn btn-primary">Change password</button></div>
+        </div>
+
+        <div class="settings-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <h3>API Keys</h3>
+              <p style="margin:4px 0 0;font-size:14px;color:var(--muted);">Keys for MCP clients and automation agents.</p>
+            </div>
+            <span style="font-size:20px;color:var(--muted);">&#128273;</span>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:16px;">
+            <div class="row" style="gap:8px;">
+              <input type="text" class="settings-input" style="flex:1;" placeholder="Key name (e.g. Claude Code, OpenBot)" />
+              <button class="btn btn-primary">+ Create</button>
+            </div>
+          </div>
+          <div class="settings-key-row">
+            <div style="min-width:0;">
+              <div class="settings-key-name">Claude Code</div>
+              <div class="settings-key-prefix">klui_a3f9…</div>
+              <div class="settings-key-meta">Created Dec 22, 2025 · Last used Dec 25, 2025</div>
+            </div>
+            <button class="settings-revoke-btn" title="Revoke key">&#128465;</button>
+          </div>
+        </div>
+
       </div>
     </section>
   </main>

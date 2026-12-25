@@ -136,3 +136,96 @@ Tags default to monochrome with 4 border patterns (`solid`, `dashed`, `dotted`, 
   - Trello-style click-and-drag horizontal panning on empty canvas (`cursor-grab` -> `cursor-grabbing`), with `data-no-pan="true"` on interactive cards/columns.
 - **Collapsible Activity Sidebar:** Right-hand drawer (`w-80`/`w-96`, collapsed by default), roadmap/changelog vertical timeline grouped by day (`Today`, `Yesterday`, date), monochrome dots (red dots for deletions), actor avatar, and monospace `MCP` badge for agent actions.
 - **Keyboard Accessibility:** Global `:focus-visible` ring, `Cmd/Ctrl+K` quick search, `Escape` closes top-most modal/popover or cancels drag (`onDragCancel`).
+
+---
+
+## 9. Canonical Top Navbar (Full-Bleed Single-Row)
+
+Every Klui app ships the **same full-bleed, edge-to-edge, single-row top navbar**. Never stack a second heavy header bar below it when app-specific controls fit cleanly inside the Navbar's center slot.
+
+**Layout contract:**
+
+| Zone | Content | Classes |
+| --- | --- | --- |
+| **Bar** | Sticky, full-bleed, blurred backdrop | `sticky top-0 z-40 shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg)]/80 backdrop-blur-md` |
+| **Row** | Single flex row, `h-14` (56px), horizontal padding only | `flex h-14 items-center justify-between gap-4 px-4 sm:px-6` |
+| **Left** | Klui logo + app name suffix (`Board`, `Todo`, …) | `flex items-center gap-3 min-w-0 shrink-0` — logo `height={22}`, suffix `text-sm font-medium text-[var(--color-fg-muted)]` |
+| **Center** | App-specific toolbar / navigation controls (injected via `children`) | `flex items-center justify-center flex-1 min-w-0` — e.g. week navigation arrows + date label in Todo, filter/search chips in Board |
+| **Right** | Theme toggle + PFP dropdown | `flex items-center gap-2 shrink-0` |
+
+**Rules:**
+- **Full-bleed:** the bar spans the entire viewport width — no `max-w-*` container inside the header.
+- **Single row:** all controls live in one `h-14` row. If a control does not fit, move it into the center slot or a popover — never wrap to a second bar.
+- **Center slot is injected** via React `children` so desktop and mobile layouts place different content between brand and controls.
+- **Theme toggle:** ghost icon button (`rounded-lg p-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-raised)]`), `Sun`/`Moon` from `lucide-react` at 18px.
+- **Sign-out side effect:** call `queryClient.clear()` after `authClient.signOut()` so the next user never sees cached data.
+
+---
+
+## 10. Canonical PFP Dropdown Menu
+
+The avatar dropdown in the Navbar's right zone follows a strict three-part structure:
+
+```
+┌─────────────────────────────┐
+│  Display Name          (sm) │  ← header: name + email
+│  user@email.com        (xs) │
+├─────────────────────────────┤  ← divider (border-b)
+│  ⚙  Settings & API Keys     │  ← gear icon, links to /settings
+├─────────────────────────────┤  ← divider (my-1 border-t)
+│  ⎋  Sign out                │  ← log-out icon, clears session
+└─────────────────────────────┘
+```
+
+**Specs:**
+- **Trigger:** Avatar (28px) + `ChevronDown` (14px, rotates 180° when open), wrapped in `rounded-lg p-1.5 hover:bg-[var(--color-surface-raised)]`.
+- **Panel:** `absolute right-0 top-full mt-1 w-52 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] py-1.5 shadow-xl`.
+- **Header block:** `border-b border-[var(--color-border)] px-4 py-2.5 mb-1` — Display Name (`text-sm font-medium truncate`) + Email (`text-xs text-[var(--color-muted)] truncate`).
+- **Settings & API Keys:** `Link` to `/settings` with `Settings` gear icon (15px), `flex items-center gap-2.5 px-4 py-2 text-sm`, hover fill `hover:bg-[var(--color-surface-raised)]`.
+- **Sign out:** `button` with `LogOut` icon (15px), same row styling, calls `authClient.signOut()` + `queryClient.clear()` + navigate to `/login`.
+- **Close behavior:** outside-click via `mousedown` listener on a `ref`, `Escape` closes, selecting an item closes.
+
+---
+
+## 11. Canonical Settings Page (`/settings`)
+
+Every Klui app exposes a `/settings` route with **3 stacked cards** in a `max-w-2xl` (or `max-w-3xl`) centered column, `space-y-10` between sections, each card `rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6`:
+
+### Card 1 — Profile
+- **Left column:** Avatar (80px) with hover camera-overlay upload trigger, **Upload photo** button (`Upload` icon, secondary style), red **Remove photo** button (only when custom image exists), and a caption below: `Winkfold: <style>` or `Custom photo` (`text-xs text-[var(--color-muted)]`).
+- **Right column:** Display Name (`text-sm font-medium`), Email (`text-sm text-[var(--color-fg-muted)]`), and role badge — `Server Admin` or `User` (`text-xs text-[var(--color-muted)]`).
+- **Upload contract:** client-resize to 256×256 square cover-crop via canvas → WebP (quality 0.85, PNG fallback) → `POST /api/me/avatar`. Accept `image/png,image/jpeg,image/webp`.
+
+### Card 2 — Change password
+- `Current password` input (`autoComplete="current-password"`).
+- `New password` input (`autoComplete="new-password"`) with **live strong-password rules checklist** below it — each rule shows a circular check indicator that fills when passed (min 10 chars, 1 uppercase, 1 lowercase, 1 digit, 1 symbol).
+- `Change password` primary button, disabled until all rules pass and current password is non-empty.
+- Calls `authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true })`.
+
+### Card 3 — API Keys
+- Header row: title + description ("Keys for MCP clients and automation agents.") on the left, `Key` icon (20px, muted) on the right.
+- **Create row:** text input for key name + `+ Create` primary button (Enter key also submits).
+- **One-time secret reveal:** after creation, show the `klui_...` key in a monospace block with a **Copy** button and a warning ("Copy this key now. It will not be shown again."), plus a ready-to-paste **MCP config snippet** (`mcpServers` JSON with `url` + `Authorization: Bearer <key>` headers).
+- **Key list:** each row shows name, truncated key prefix (`klui_abc…`), created/last-used dates, and a red **Revoke** trash button (with `ConfirmDialog`).
+- **Empty state:** "No API keys yet. Create one above to connect an agent."
+
+---
+
+## 12. Dynamic OG Image (`1200×630` Dark-Mode PNG)
+
+Every Klui app generates its social share card **dynamically at request time** — no static PNG committed to the repo.
+
+**Visual spec (always dark-mode, always monochrome):**
+
+| Element | Position | Style |
+| --- | --- | --- |
+| Klui white logo + app name | Top-left | `klui-white.svg` at ~28px height + app suffix in `#a1a1aa` |
+| Headline | Center-left | 78px, weight 700, white (`#fafafa`), max 2 lines |
+| PFP + Display Name | Bottom-left | 72px round avatar + 34px display name in `#a1a1aa` |
+| Background | Full bleed | `#09090b` (dark-mode `--color-bg`) |
+
+**Rules:**
+- **Zero private data:** the OG image must never leak emails, API keys, task titles, board names, or any user content. Only the app brand, a generic headline, and the user's public display name + avatar.
+- **Stack:** `satori` (HTML→SVG) + `@resvg/resvg-wasm` (SVG→PNG) + bundled **Inter TTF** (no external font fetch at runtime).
+- **Route:** served from an API route (e.g. `/api/og`) with `Content-Type: image/png` and aggressive `Cache-Control`.
+- **Size:** exactly `1200×630` (the Open Graph standard).
