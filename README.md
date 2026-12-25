@@ -75,6 +75,19 @@ Then open `assets/html/design-system-showcase.html` in any browser to inspect th
 
 ---
 
+## v1.5 Unified App Shell (Klui Todo + Klui Board)
+
+Starting with **v1.5.0**, every Klui app ships the same unified shell standard, canonically defined by **Klui Todo** and **Klui Board**:
+
+| Shell Element | Spec |
+| --- | --- |
+| **Top Navbar** | Full-bleed, edge-to-edge, single-row (`h-14`, `px-4`), blurred backdrop. Klui logo + app name left, app-specific toolbar/navigation controls in the center slot, theme toggle + PFP dropdown right. Never stack a second header bar. See `DESIGN.md` §9. |
+| **PFP Dropdown** | Display Name + Email header → divider → **Settings & API Keys** (gear icon) → divider → **Sign out** (log-out icon). See `DESIGN.md` §10. |
+| **Settings Page** (`/settings`) | 3 stacked cards (`max-w-2xl`): **Profile** (avatar + upload/remove + Winkfold caption + `Server Admin` badge), **Change password** (live strong-password rules via `authClient.changePassword`), **API Keys** (create + one-time secret + MCP snippet + red Revoke). See `DESIGN.md` §11. |
+| **Dynamic OG Image** | `1200×630` dark-mode PNG generated at request time via `satori` + `@resvg/resvg-wasm` + bundled Inter TTF. Klui white logo + app name top-left, 78px headline center-left, 72px PFP + 34px name bottom-left. Zero private data. See `DESIGN.md` §12. |
+
+---
+
 ## 5 Non-Negotiable Rules
 
 Every Klui application **must** adhere to these five rules. They are not suggestions.
