@@ -1,5 +1,7 @@
 <div align="center">
 
+[![Klui Design Kit](./assets/banner.png)](https://klui.fr)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logos/klui-white.svg" />
   <source media="(prefers-color-scheme: light)" srcset="assets/logos/klui-dark.svg" />
