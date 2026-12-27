@@ -43,6 +43,7 @@ The Klui Design Kit is the shared foundation for every application in the Klui e
 git clone git@github.com:kluii/Design-kit.git /tmp/klui-kit
 
 # Copy specs and assets into your new app
+mkdir -p path/to/new-app/src/styles path/to/new-app/public/logos
 cp /tmp/klui-kit/AGENT.md  path/to/new-app/AGENT.md
 cp /tmp/klui-kit/DESIGN.md path/to/new-app/DESIGN.md
 cp /tmp/klui-kit/assets/tokens.css path/to/new-app/src/styles/app.css
