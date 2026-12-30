@@ -139,55 +139,187 @@ Tags default to monochrome with 4 border patterns (`solid`, `dashed`, `dotted`, 
 
 ---
 
-## 9. Canonical Top Navbar (Full-Bleed Single-Row)
+## 9. Standard Top Navbar & User Menu
 
-Every Klui app ships the **same full-bleed, edge-to-edge, single-row top navbar**. Never stack a second heavy header bar below it when app-specific controls fit cleanly inside the Navbar's center slot.
+Every Klui app ships the **same full-bleed, edge-to-edge, single-row top navbar** with a standard User Menu dropdown. Never omit it, never replace it with an ad-hoc icon rail, and never stack a second heavy header bar below it — app-specific controls belong in the Navbar's center slot.
 
-**Layout contract:**
+### Layout diagram
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│ [Klui Logo] Note  [↗ Klui App]       [ Search...  ⌘K ]         [☾] [👤 ⌄] │  ← h-14 (56px), sticky, blurred
+├────────────────────────────────────────────────────────────────────────────┤  ← 1px hairline border-b
+│                                                                            │
+│                             App content                                    │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+   ◄── Left zone ──►          ◄─ Center zone (opt) ─►          ◄ Right zone ►
+```
+
+### Layout contract
 
 | Zone | Content | Classes |
 | --- | --- | --- |
-| **Bar** | Sticky, full-bleed, blurred backdrop | `sticky top-0 z-40 shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg)]/80 backdrop-blur-md` |
+| **Bar** | Sticky, full-bleed, blurred backdrop, hairline bottom border | `sticky top-0 z-40 shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg)]/80 backdrop-blur-md` |
 | **Row** | Single flex row, `h-14` (56px), horizontal padding only | `flex h-14 items-center justify-between gap-4 px-4 sm:px-6` |
-| **Left** | Klui logo + app name suffix (`Board`, `Todo`, …) | `flex items-center gap-3 min-w-0 shrink-0` — logo `height={22}`, suffix `text-sm font-medium text-[var(--color-fg-muted)]` |
-| **Center** | App-specific toolbar / navigation controls (injected via `children`) | `flex items-center justify-center flex-1 min-w-0` — e.g. week navigation arrows + date label in Todo, filter/search chips in Board |
-| **Right** | Theme toggle + PFP dropdown | `flex items-center gap-2 shrink-0` |
+| **Left** | Klui logo + app suffix + optional `Klui App` link | `flex items-center gap-3 min-w-0 shrink-0` |
+| **Center** | App-specific slot injected via `children` (optional) | `flex items-center justify-center flex-1 min-w-0` |
+| **Right** | Theme toggle + User Menu dropdown | `flex items-center gap-2 shrink-0` |
 
-**Rules:**
-- **Full-bleed:** the bar spans the entire viewport width — no `max-w-*` container inside the header.
-- **Single row:** all controls live in one `h-14` row. If a control does not fit, move it into the center slot or a popover — never wrap to a second bar.
-- **Center slot is injected** via React `children` so desktop and mobile layouts place different content between brand and controls.
-- **Theme toggle:** ghost icon button (`rounded-lg p-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-raised)]`), `Sun`/`Moon` from `lucide-react` at 18px.
-- **Sign-out side effect:** call `queryClient.clear()` after `authClient.signOut()` so the next user never sees cached data.
+**Tokens:** the bar uses `--color-bg` at 80% opacity with `backdrop-blur-md` and a `1px` `--color-border` bottom hairline — no shadow. Interactive elements rest at `--color-fg-muted`, hover to `--color-fg` with a `--color-surface-raised` fill. Dark/light values come from the standard token table (§3).
 
----
+### Left zone — brand
 
-## 10. Canonical PFP Dropdown Menu
+- **Logo:** `KluiLogo` at `height={22}` — the geometric wordmark swaps automatically between `klui-white.svg` (dark) and `klui-dark.svg` (light) via the `@custom-variant dark` rule (§2).
+- **App suffix:** `text-sm font-medium text-[var(--color-fg-muted)] select-none` — e.g. `Board`, `Todo`, `Note`. Reads as `Klui Board`, `Klui Todo`, etc.
+- **Optional `Klui App` link:** when `KLUI_APP_URL` is configured (exposed as `kluiAppUrl` via `GET /api/config`), render a subtle external-link chip next to the logo: `ExternalLink` icon (13px) + `Klui App` label, `flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[var(--color-fg-muted)] hover:bg-[var(--color-surface-raised)] hover:text-[var(--color-fg)] transition-colors`, with `target="_blank" rel="noopener noreferrer"`. Omit entirely when `kluiAppUrl` is null.
 
-The avatar dropdown in the Navbar's right zone follows a strict three-part structure:
+### Center zone — app-specific slot (optional)
+
+Injected via React `children` so each app (and each breakpoint) places its own controls between the brand and the right zone. Common patterns:
+
+- **Search trigger** (e.g. Klui Note): a `flex h-9 w-full max-w-sm items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-muted)]` button with `Search` icon (14px), `Search...` placeholder, and a `⌘K` kbd hint — opens the global `Cmd/Ctrl+K` palette.
+- **View switcher / week navigation** (e.g. Klui Todo): prev/next arrows + date label.
+- **Board controls** (e.g. Klui Board): filter chips, activity toggle.
+
+If the center slot is empty, omit the wrapper entirely — the row's `justify-between` pins the left and right zones to the edges.
+
+### Right zone — theme toggle + User Menu
+
+**Theme toggle:** ghost icon button — `rounded-lg p-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-raised)] transition-colors`, `Sun`/`Moon` from `lucide-react` at 18px, with an `aria-label` describing the switch direction.
+
+**User Menu dropdown:**
 
 ```
 ┌─────────────────────────────┐
 │  Display Name          (sm) │  ← header: name + email
 │  user@email.com        (xs) │
 ├─────────────────────────────┤  ← divider (border-b)
-│  ⚙  Settings & API Keys     │  ← gear icon, links to /settings
+│  ⚙  Settings                │  ← /settings
+│  🗝  API Keys & MCP          │  ← /api-keys
 ├─────────────────────────────┤  ← divider (my-1 border-t)
-│  ⎋  Sign out                │  ← log-out icon, clears session
+│  ⎋  Sign out                │  ← SSO-aware, clears session
 └─────────────────────────────┘
 ```
 
-**Specs:**
-- **Trigger:** Avatar (28px) + `ChevronDown` (14px, rotates 180° when open), wrapped in `rounded-lg p-1.5 hover:bg-[var(--color-surface-raised)]`.
-- **Panel:** `absolute right-0 top-full mt-1 w-52 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] py-1.5 shadow-xl`.
-- **Header block:** `border-b border-[var(--color-border)] px-4 py-2.5 mb-1` — Display Name (`text-sm font-medium truncate`) + Email (`text-xs text-[var(--color-muted)] truncate`).
-- **Settings & API Keys:** `Link` to `/settings` with `Settings` gear icon (15px), `flex items-center gap-2.5 px-4 py-2 text-sm`, hover fill `hover:bg-[var(--color-surface-raised)]`.
-- **Sign out:** `button` with `LogOut` icon (15px), same row styling, calls `authClient.signOut()` + `queryClient.clear()` + navigate to `/login`.
+- **Trigger:** `Avatar` (28px) + `ChevronDown` (14px, rotates 180° when open), wrapped in `flex items-center gap-2 rounded-lg p-1.5 hover:bg-[var(--color-surface-raised)] transition-colors`, with `aria-expanded` + `aria-haspopup="menu"`.
+- **Panel:** `absolute right-0 top-full mt-1 w-52 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] py-1.5 shadow-xl`, `role="menu"`.
+- **Header block:** `border-b border-[var(--color-border)] px-4 py-2.5 mb-1` — display name (`text-sm font-medium text-[var(--color-fg)] truncate`) + email (`text-xs text-[var(--color-muted)] truncate`).
+- **Menu items:** each row uses the shared class `flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-fg-muted)] hover:bg-[var(--color-surface-raised)] hover:text-[var(--color-fg)] transition-colors` with a 15px `lucide-react` icon:
+
+  | Item | Icon | Route | Notes |
+  | --- | --- | --- | --- |
+  | **Settings** | `Settings` | `/settings` | Profile, password, preferences |
+  | **API Keys & MCP** | `Key` | `/api-keys` | Create/revoke `klui_...` keys, MCP config snippet |
+  | **Sign out** | `LogOut` | — | SSO-aware (see below) |
+
+- **Sign out (SSO-aware):** call `authClient.signOut()` then `queryClient.clear()` so the next user never sees cached data. When Klui Auth SSO is enabled (`config.kluiAuthEnabled && config.kluiAuthIssuer`), redirect the browser to `buildEndSessionUrl(issuer, window.location.origin + '/login')` to also terminate the SSO session at the identity provider; otherwise `navigate({ to: '/login' })`.
 - **Close behavior:** outside-click via `mousedown` listener on a `ref`, `Escape` closes, selecting an item closes.
+
+> **Rule — no sidebar duplication:** the User Menu is strictly for **account, settings, API keys, and auth actions**. Never duplicate sidebar navigation items (Trash, Drive, Projects, folder trees, etc.) inside the User Menu dropdown. Sidebar navigation lives in the sidebar; the User Menu lives in the navbar.
+
+### Reference markup
+
+```tsx
+// components/Navbar.tsx — standard Klui top navbar + user menu.
+// Matches the Klui Note / Klui Board / Klui Todo implementations.
+
+const menuItemCls =
+  'flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-fg-muted)] hover:bg-[var(--color-surface-raised)] hover:text-[var(--color-fg)] transition-colors'
+
+<header className="sticky top-0 z-40 shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg)]/80 backdrop-blur-md">
+  <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
+
+    {/* Left: logo + app suffix + optional Klui App link */}
+    <div className="flex items-center gap-3 min-w-0 shrink-0">
+      <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
+        <KluiLogo height={22} showSuffix />
+      </Link>
+      {config?.kluiAppUrl && (
+        <a
+          href={config.kluiAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[var(--color-fg-muted)] hover:bg-[var(--color-surface-raised)] hover:text-[var(--color-fg)] transition-colors"
+          title="Back to Klui App"
+        >
+          <ExternalLink size={13} />
+          Klui App
+        </a>
+      )}
+    </div>
+
+    {/* Center: app-specific slot (optional) */}
+    {children && (
+      <div className="flex items-center justify-center flex-1 min-w-0">{children}</div>
+    )}
+
+    {/* Right: theme toggle + user menu */}
+    <div className="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="rounded-lg p-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-raised)] transition-colors"
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+      >
+        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
+
+      {user && (
+        <div className="relative" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setDropdownOpen((o) => !o)}
+            className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-[var(--color-surface-raised)] transition-colors"
+            aria-expanded={dropdownOpen}
+            aria-haspopup="menu"
+          >
+            <Avatar userId={user.id} name={user.name} email={user.email} image={user.image} size={28} />
+            <ChevronDown
+              size={14}
+              className={`text-[var(--color-muted)] transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {dropdownOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-full mt-1 w-52 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] py-1.5 shadow-xl"
+            >
+              <div className="border-b border-[var(--color-border)] px-4 py-2.5 mb-1">
+                <p className="text-sm font-medium text-[var(--color-fg)] truncate">{user.name}</p>
+                <p className="text-xs text-[var(--color-muted)] truncate">{user.email}</p>
+              </div>
+              <Link to="/settings" onClick={close} role="menuitem" className={menuItemCls}>
+                <Settings size={15} />
+                Settings
+              </Link>
+              <Link to="/api-keys" onClick={close} role="menuitem" className={menuItemCls}>
+                <Key size={15} />
+                API Keys & MCP
+              </Link>
+              <div className="my-1 border-t border-[var(--color-border)]" />
+              <button type="button" onClick={handleSignOut} role="menuitem" className={`w-full ${menuItemCls}`}>
+                <LogOut size={15} />
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</header>
+```
+
+**Rules:**
+- **Full-bleed:** the bar spans the entire viewport width — no `max-w-*` container inside the header.
+- **Single row:** all controls live in one `h-14` row. If a control does not fit, move it into the center slot or a popover — never wrap to a second bar.
+- **Center slot is injected** via React `children` so desktop and mobile layouts place different content between brand and controls.
 
 ---
 
-## 11. Canonical Settings Page (`/settings`)
+## 10. Canonical Settings Page (`/settings`)
 
 Every Klui app exposes a `/settings` route with **3 stacked cards** in a `max-w-2xl` (or `max-w-3xl`) centered column, `space-y-10` between sections, each card `rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6`:
 
@@ -211,7 +343,7 @@ Every Klui app exposes a `/settings` route with **3 stacked cards** in a `max-w-
 
 ---
 
-## 12. Dynamic OG Image (`1200×630` Dark-Mode PNG)
+## 11. Dynamic OG Image (`1200×630` Dark-Mode PNG)
 
 Every Klui app generates its social share card **dynamically at request time** — no static PNG committed to the repo.
 

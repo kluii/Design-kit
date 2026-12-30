@@ -70,13 +70,26 @@ TanStack Start emits a fetch handler (`dist/server/server.js`), not a standalone
 - Use ASCII rank comparison (`a < b ? -1 : a > b ? 1 : 0`), never `localeCompare`, and validate caller-supplied lexoranks against `/^[0-9a-z]*[1-9a-z]$/`.
 
 ### Unified App Shell (v1.5 — Navbar, Settings, PFP Dropdown, OG Image)
-Every Klui app ships these four shell conventions out of the box. See `DESIGN.md` §9–12 for full visual specs.
+Every Klui app ships these four shell conventions out of the box. See `DESIGN.md` §9–11 for full visual specs.
 
-- **Canonical Top Navbar (full-bleed single-row):** One `sticky top-0 z-40 border-b bg-[var(--color-bg)]/80 backdrop-blur-md` bar, `h-14`, `px-4 sm:px-6`. Left: Klui logo + app suffix. Center: app-specific controls injected via React `children` (never a second header bar). Right: theme toggle + PFP dropdown. The center slot accepts different content for desktop vs mobile.
-- **Canonical PFP Dropdown:** Avatar + chevron trigger → panel with Display Name + Email header, divider, `Settings & API Keys` (gear icon, links to `/settings`), divider, `Sign out` (log-out icon). Sign-out must call `queryClient.clear()` after `authClient.signOut()`.
+- **Standard Top Navbar & User Menu (full-bleed single-row):** One `sticky top-0 z-40 border-b bg-[var(--color-bg)]/80 backdrop-blur-md` bar, `h-14`, `px-4 sm:px-6`. Left: Klui logo + app suffix + optional `Klui App` link (when `KLUI_APP_URL` is set). Center: app-specific controls injected via React `children` (never a second header bar). Right: theme toggle + User Menu dropdown. The center slot accepts different content for desktop vs mobile.
+- **User Menu dropdown:** Avatar + chevron trigger → panel with Display Name + Email header, divider, `Settings` (gear icon, `/settings`), `API Keys & MCP` (key icon, `/api-keys`), divider, `Sign out` (log-out icon, SSO-aware). Sign-out must call `queryClient.clear()` after `authClient.signOut()`. **Never duplicate sidebar navigation items (Trash, Drive, Projects, etc.) inside the User Menu** — it is strictly for account, settings, API keys, and auth actions.
 - **Canonical Settings Page (`/settings`):** Three stacked cards in a `max-w-2xl` column — **Profile** (avatar upload/remove + display name + email + `Server Admin` badge), **Change password** (current + new password with live strength checklist), **API Keys** (create input + one-time secret reveal + MCP config snippet + red Revoke).
 - **Change password convention:** Call `authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true })` from Better Auth's client. Share the pure `validatePassword()` helper between the server middleware (`hooks.before` on `/change-password`) and the UI live checklist so rules never drift. Use `<form method="post">` with explicit `id`, `name`, `type`, `autoComplete="current-password"` / `autoComplete="new-password"`.
 - **Dynamic OG Image:** Generate the `1200×630` social card at request time from an API route (e.g. `/api/og`) using **`satori`** (HTML→SVG) + **`@resvg/resvg-wasm`** (SVG→PNG) + a **bundled Inter TTF** (zero runtime font fetches). Always dark-mode (`#09090b` background), Klui white logo + app name top-left, 78px white headline center-left, 72px PFP + 34px display name bottom-left. **Zero private data** — never render emails, API keys, or user content into the OG image.
+
+### Mandatory Shell Checklist — Top Navbar & User Menu
+
+Every agent scaffolding a new Klui app **must** implement the standard Top Navbar & User Menu (full spec: `DESIGN.md` §9). This is not optional. Before considering any app shell done, verify each item:
+
+- [ ] **Navbar exists** as a single `sticky top-0 z-40` full-bleed bar (`h-14`, `border-b`, `bg-[var(--color-bg)]/80 backdrop-blur-md`) — never omitted, never replaced by an ad-hoc icon rail or sidebar-only navigation.
+- [ ] **Left zone:** `KluiLogo` (`height={22}`) + app name suffix (e.g. `Board`, `Todo`). Optional `Klui App` external link when `KLUI_APP_URL` is configured.
+- [ ] **Center zone:** app-specific controls injected via React `children` (e.g. search trigger, view switcher) — never a second header bar stacked below the navbar.
+- [ ] **Right zone:** theme toggle (`Sun`/`Moon` ghost icon button) + User Menu dropdown.
+- [ ] **User Menu trigger:** `Avatar` (28px) + `ChevronDown` (14px, rotates when open).
+- [ ] **User Menu panel:** Display Name + Email header, divider, **Settings** (`/settings`), **API Keys & MCP** (`/api-keys`), divider, **Sign out** (SSO-aware: `queryClient.clear()` + `buildEndSessionUrl` redirect when Klui Auth SSO is enabled).
+- [ ] **No sidebar duplication:** the User Menu contains only account/settings/API-keys/auth actions — never Trash, Drive, Projects, or other sidebar navigation items.
+- [ ] **Sign-out side effect:** `queryClient.clear()` is called after `authClient.signOut()` so the next user never sees cached data.
 
 ---
 
