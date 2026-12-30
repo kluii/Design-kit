@@ -32,7 +32,7 @@ The Klui Design Kit is the shared foundation for every application in the Klui e
 - **Brand logos** — Klui wordmark in SVG + PNG for dark and light modes, plus favicon (`assets/logos/`)
 - **HTML showcases** — interactive Dark/Light previews of every component (`assets/html/`)
 - **AGENT.md invariants** — stack, architecture patterns, security rules, and MCP conventions every app must follow
-- **DESIGN.md rules** — typography, components, UX patterns, and the unified v1.5 app shell spec
+- **DESIGN.md rules** — typography, components, UX patterns, the standard Top Navbar & User Menu spec (§9), and the unified v1.5 app shell
 
 ---
 
@@ -57,7 +57,7 @@ cp -r /tmp/klui-kit/assets/logos/* path/to/new-app/public/logos/
 | File | Description |
 | --- | --- |
 | [AGENT.md](./AGENT.md) | Engineering & agent guide — stack, architecture, security invariants, MCP rules |
-| [DESIGN.md](./DESIGN.md) | Design system spec — tokens, logos, typography, components, UX patterns |
+| [DESIGN.md](./DESIGN.md) | Design system spec — tokens, logos, typography, components, UX patterns, standard Top Navbar & User Menu (§9) |
 | [docs/usage.md](./docs/usage.md) | Detailed usage — read order, bootstrapping, asset structure, showcases |
 | [docs/credits.md](./docs/credits.md) | Open-source tools, design inspirations, fonts, icons, and stack credits |
 
